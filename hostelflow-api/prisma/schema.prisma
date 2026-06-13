@@ -1,0 +1,260 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  WARDEN
+  ADMIN
+  GUEST
+  MESS_CONTRACTOR
+}
+
+enum ComplaintStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum RoomStatus {
+  OCCUPIED
+  VACANT
+  MAINTENANCE
+}
+
+enum HostelType {
+  BOYS
+  GIRLS
+  COED
+}
+
+enum PaymentType {
+  FEE
+  GUEST_HOUSE
+  PENALTY
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  OVERDUE
+}
+
+enum RoomType {
+  AC_2
+  NAC_2
+  AC_4
+  NAC_4
+  AC_6
+  NAC_6
+}
+
+model User {
+  id          String   @id @default(uuid())
+  uniqueId    String?  @unique // e.g. 23BCE0843 or WRD001
+  email       String   @unique
+  parentEmail String?  // For sending Guest OTPs
+  profilePicture String? // Base64 image
+  faceEncoding String? // JSON string of 128D array
+  password    String?
+  name        String
+  role        Role     @default(STUDENT)
+  hostelType  HostelType?
+  isBlocked   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  room        Room?       @relation(fields: [roomId], references: [id])
+  roomId         String?
+  assignedHostel   Hostel? @relation("WardenHostel", fields: [assignedHostelId], references: [id])
+  assignedHostelId String?
+  complaints     Complaint[]
+  gatePasses     GatePass[]
+  announcements  Announcement[]
+  issues         Issue[]
+  guestRequests  GuestRequest[]
+  payments       Payment[]      @relation("StudentPayments")
+  issuedPayments Payment[]      @relation("IssuedPayments")
+  attendances    Attendance[]
+  attendanceCorrections       AttendanceCorrection[] @relation("StudentCorrections")
+  issuedAttendanceCorrections AttendanceCorrection[] @relation("WardenCorrections")
+  notifications  Notification[]
+  qualityChecks  MessQualityCheck[]
+}
+
+model Hostel {
+  id    String @id @default(uuid())
+  name  String // "Boys Hostel A", "Girls Hostel A", etc.
+  block String // "A", "B", "C", etc.
+  type  String // "MALE" or "FEMALE"
+
+  rooms   Room[]
+  wardens User[] @relation("WardenHostel")
+
+  createdAt DateTime @default(now())
+}
+
+model Room {
+  id         String     @id
+  block      String
+  hostelType HostelType @default(BOYS)
+  roomType   RoomType   @default(AC_2)
+  status     RoomStatus @default(VACANT)
+  occupants  User[]
+
+  hostel   Hostel? @relation(fields: [hostelId], references: [id])
+  hostelId String?
+}
+
+model Complaint {
+  id          String          @id @default(uuid())
+  title       String
+  description String
+  category    String
+  status      ComplaintStatus @default(OPEN)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  student   User   @relation(fields: [studentId], references: [id])
+  studentId String
+}
+
+model GatePass {
+  id               String    @id @default(uuid())
+  purpose          String
+  exitTime         DateTime  @default(now()) // "From" date — when student plans to leave
+  toDate           DateTime? // "To" date — expected return
+  entryTime        DateTime?
+  status           String    @default("PENDING") // PENDING, APPROVED, REJECTED, USED
+  gateCode         String?   @unique // generated on warden approval e.g. LV-3F9A2K
+  departedAt       DateTime? // actual departure timestamp (1st code entry)
+  returnedAt       DateTime? // actual return timestamp (2nd code entry)
+  parentNotified   Boolean   @default(false)
+  qrNonce          String    @unique @default(uuid())
+  createdAt        DateTime  @default(now())
+
+  student   User   @relation(fields: [studentId], references: [id])
+  studentId String
+}
+
+model Announcement {
+  id         String   @id @default(uuid())
+  title      String
+  message    String
+  targetRole String   // ALL, STUDENT, WARDEN
+  createdAt  DateTime @default(now())
+  
+  author     User     @relation(fields: [authorId], references: [id])
+  authorId   String
+}
+
+model Issue {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  status      String   @default("PENDING") // PENDING, RESOLVED, SPAM
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  author      User     @relation(fields: [authorId], references: [id])
+  authorId    String
+}
+
+model GuestRequest {
+  id         String   @id @default(uuid())
+  guestName  String
+  guestEmail String?
+  type       String   // VISIT, COMPLAINT
+  purpose    String
+  status     String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  createdAt  DateTime @default(now())
+
+  student    User     @relation(fields: [studentId], references: [id])
+  studentId  String
+}
+
+model OTP {
+  id        String   @id @default(uuid())
+  code      String
+  email     String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Payment {
+  id          String        @id @default(uuid())
+  title       String
+  amount      Float
+  type        PaymentType
+  status      PaymentStatus @default(PENDING)
+  deadline    DateTime?
+  paidAt      DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  student     User          @relation("StudentPayments", fields: [studentId], references: [id])
+  studentId   String
+
+  issuedBy    User?         @relation("IssuedPayments", fields: [issuedById], references: [id])
+  issuedById  String?
+}
+
+model Attendance {
+  id        String   @id @default(uuid())
+  timestamp DateTime @default(now())
+  student   User     @relation(fields: [studentId], references: [id])
+  studentId String
+}
+
+model AttendanceCorrection {
+  id           String   @id @default(uuid())
+  student      User     @relation("StudentCorrections", fields: [studentId], references: [id])
+  studentId    String
+  warden       User     @relation("WardenCorrections", fields: [wardenId], references: [id])
+  wardenId     String
+  newTimestamp DateTime
+  reason       String
+  status       String   @default("PENDING") // PENDING, APPROVED, DENIED
+  createdAt    DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  student   User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentId String
+}
+
+model MessMenu {
+  id        String   @id @default(uuid())
+  dayOfWeek String   // MONDAY, TUESDAY...
+  mealType  String   // BREAKFAST, LUNCH, SNACK, DINNER
+  items     String   // e.g. "Poha, Jalebi, Tea"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MessQualityCheck {
+  id              String   @id @default(uuid())
+  date            DateTime @default(now())
+  kitchenImageUrl String
+  checklistItems  String   // JSON string of checked items
+  status          String   @default("PENDING") // PENDING, VERIFIED, REJECTED
+  
+  contractor      User     @relation(fields: [contractorId], references: [id])
+  contractorId    String
+}

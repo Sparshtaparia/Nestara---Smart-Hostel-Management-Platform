@@ -1,0 +1,399 @@
+# ==============================================================================
+#  NESTARA — COMPREHENSIVE .gitignore
+#  Covers: Node.js, Python, React/Vite, Prisma, OS, Editors, Memory & Security
+# ==============================================================================
+
+
+# ==============================================================================
+# SECURITY — NEVER COMMIT THESE
+# ==============================================================================
+.env
+.env.*
+!.env.example          # Allow the example template only
+*.pem
+*.key
+*.cert
+*.crt
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+credentials/
+private/
+auth/
+*.secret
+*.secrets
+service-account*.json
+*-credentials.json
+google-credentials.json
+
+
+# ==============================================================================
+# NODE.js / NPM
+# ==============================================================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.pnpm-store/
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.npm
+.npmrc.local
+package-lock.json.bak
+*.tgz
+*.tar.gz
+
+
+# ==============================================================================
+# PYTHON / AI SERVICE
+# ==============================================================================
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+ENV/
+env.bak/
+venv.bak/
+__pypackages__/
+
+# Conda
+.conda/
+
+# Byte-compiled / cached
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+*.whl
+sdist/
+develop-eggs/
+lib/
+lib64/
+parts/
+var/
+*.egg
+MANIFEST
+
+# PyInstaller
+*.spec
+
+# Unit test / coverage
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+*.py,cover
+htmlcov/
+.pytest_cache/
+.hypothesis/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Mypy / type checkers
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+
+
+# ==============================================================================
+# ML / AI MODEL ARTIFACTS — LARGE FILES
+# ==============================================================================
+# DeepFace model weights (downloaded automatically at runtime)
+.deepface/
+deepface_models/
+models/
+weights/
+checkpoints/
+*.h5
+*.hdf5
+*.pb
+*.pt
+*.pth
+*.onnx
+*.pkl
+*.pickle
+*.joblib
+*.npy
+*.npz
+*.safetensors
+
+# FAISS / Vector DB indexes
+*.faiss
+*.index
+*.bin
+
+# Training artifacts
+runs/
+wandb/
+mlruns/
+lightning_logs/
+tensorboard_logs/
+
+
+# ==============================================================================
+# PRISMA ORM
+# ==============================================================================
+# Migration files with real data (keep migrations dir but exclude data dumps)
+prisma/migrations/**/migration_lock.toml
+# DO NOT ignore: prisma/schema.prisma
+# DO NOT ignore: prisma/migrations/ (track schema history)
+
+
+# ==============================================================================
+# BUILD OUTPUT / COMPILED
+# ==============================================================================
+# Vite / React build
+dist/
+build/
+out/
+.next/
+.nuxt/
+.output/
+.vercel/
+.netlify/
+
+# TypeScript compiled output
+*.js.map
+*.d.ts.map
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+
+# ==============================================================================
+# TESTING & SCRATCH FILES
+# ==============================================================================
+test*.js
+test-*.js
+*_test.js
+test_*.py
+*.test.js
+*.spec.js
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+cypress/screenshots/
+cypress/videos/
+
+# Scratch / temp files (project root)
+scratch/
+temp/
+tmp/
+*.tmp
+*.bak
+*.swp
+*.swo
+*.orig
+*.patch
+
+
+# ==============================================================================
+# LOGS & RUNTIME DATA
+# ==============================================================================
+logs/
+*.log
+*.log.*
+log/
+pids/
+*.pid
+*.seed
+*.pid.lock
+.node_repl_history
+.pnp.*
+
+
+# ==============================================================================
+# MEMORY & CACHE (SECURITY + PERFORMANCE)
+# ==============================================================================
+# Node heap dumps — can contain sensitive in-memory data
+*.heapsnapshot
+*.heapdump
+*.cpuprofile
+*.v8log
+nohup.out
+
+# OS page/swap files
+*.pagefile
+pagefile.sys
+swapfile.sys
+
+# Browser storage exports
+*.indexeddb
+*.localstorage
+
+# Redis / cache dumps
+dump.rdb
+*.aof
+appendonly.aof
+redis.log
+
+# Application cache dirs
+.cache/
+.parcel-cache/
+.turbo/
+.nx/cache/
+.rollup.cache/
+.eslintcache
+.stylelintcache
+.prettiercache
+.babel_cache/
+
+
+# ==============================================================================
+# OPERATING SYSTEM FILES
+# ==============================================================================
+# macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.AppleDouble
+.LSOverride
+Icon
+.AppleDB
+.TemporaryItems
+.fseventsd
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.stackdump
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+
+# Linux
+*~
+
+
+# ==============================================================================
+# EDITORS & IDEs
+# ==============================================================================
+# VS Code
+.vscode/settings.json
+.vscode/tasks.json
+.vscode/launch.json
+.vscode/extensions.json
+.vscode/*.code-snippets
+.history/
+*.vsix
+# Allow: .vscode/extensions.json for team recommendations
+
+# JetBrains (IntelliJ, WebStorm, PyCharm)
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# Vim / Neovim
+[._]*.s[a-v][a-z]
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]
+Session.vim
+Neovim*.shada
+
+# Emacs
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# Sublime Text
+*.tmlanguage.cache
+*.tmPreferences.cache
+*.stTheme.cache
+*.sublime-workspace
+*.sublime-project
+
+# Cursor AI / Other AI editors
+.cursor/
+.copilot/
+
+
+# ==============================================================================
+# DOCKER & DEPLOYMENT
+# ==============================================================================
+# Docker secrets (if not using Docker secrets manager)
+docker-compose.override.yml
+.dockerenv
+
+# Kubernetes secrets
+*-secret.yaml
+*-secrets.yaml
+kubeconfig
+*.kubeconfig
+
+
+# ==============================================================================
+# MISC SENSITIVE DATA
+# ==============================================================================
+# Database dumps & backups (may contain PII)
+*.sql
+*.sql.gz
+*.dump
+*.db
+*.sqlite
+*.sqlite3
+db_backup/
+backups/
+
+# Uploaded user files (store in cloud storage in production)
+uploads/
+public/uploads/
+static/uploads/
+
+# Generated QR codes (gate pass QR images)
+qrcodes/
+*.qrcode.png
+
+# Face encoding data (PII — biometric data)
+face_encodings/
+*.face.json
+face_db/
